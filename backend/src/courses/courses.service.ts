@@ -45,6 +45,7 @@ export class CoursesService {
     const skip = (page - 1) * limit;
 
     const [data, total] = await this.courseRepo.findAll({
+      title: query.title,
       status: query.status,
       skip,
       take: limit,
@@ -110,7 +111,12 @@ export class CoursesService {
     const skip = (page - 1) * limit;
 
     const [[courses, total], enrolledCourseIds] = await Promise.all([
-      this.courseRepo.findAll({ status: 'published', skip, take: limit }),
+      this.courseRepo.findAll({
+        status: 'published',
+        title: query.title,
+        skip,
+        take: limit,
+      }),
       this.enrollmentRepo.findCourseIdsByStudentId(studentId),
     ]);
 
