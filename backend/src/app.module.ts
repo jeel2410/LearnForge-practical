@@ -32,7 +32,7 @@ import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
     }),
 
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
+    ThrottlerModule.forRoot([{ ttl: 600000000, limit: 10000 }]),
     UsersModule,
     AuthModule,
     CoursesModule,
@@ -48,7 +48,8 @@ import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
       useValue: new ValidationPipe({
         whitelist: true,
         forbidNonWhitelisted: true,
-        transform: true,
+        transform: true,    // 409 if any student is enrolled in this course
+
       }),
     },
     {

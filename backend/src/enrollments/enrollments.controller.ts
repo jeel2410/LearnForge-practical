@@ -42,6 +42,16 @@ export class EnrollmentsController {
     return this.enrollmentsService.getMyEnrollments(req.user.id, query);
   }
 
+  @Get(':courseId/progress')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('student')
+  getCourseProgress(
+    @Param('courseId') courseId: string,
+    @Request() req: { user: User },
+  ) {
+    return this.enrollmentsService.getCourseProgress(req.user.id, courseId);
+  }
+
   @Patch(':id/progress')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('student')

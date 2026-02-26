@@ -49,9 +49,20 @@ export class CoursesController {
     return this.coursesService.getCoursesWithEnrollmentStatus(req.user.id, query);
   }
 
+  @Get('instructor/my-courses')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('instructor')
+  findAllForInstructor(
+    @Request() req: { user: User },
+    @Query() query: GetCoursesQueryDto,
+  ) {
+    return this.coursesService.getInstructorCourses(req.user.id, query);
+  }
+
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.coursesService.getCourseById(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  findOne(@Param('id') id: string, @Request() req: { user: User | null }) {
+    return this.coursesService.getCourseById(id, req.user);
   }
 
   @Patch(':id/publish')

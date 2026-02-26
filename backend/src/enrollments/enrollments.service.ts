@@ -62,6 +62,24 @@ export class EnrollmentsService {
     return { data, total, page, limit };
   }
 
+  async getCourseProgress(studentId: string, courseId: string) {
+    const course = await this.courseRepo.findById(courseId);
+    if (!course) throw new NotFoundException('Course not found');
+
+    const enrollment = await this.enrollmentRepo.findByStudentIdAndCourseId(
+      studentId,
+      courseId,
+    );
+    if (!enrollment) throw new NotFoundException('Enrollment not found');
+
+    return {
+      enrollmentId: enrollment.id,
+      courseId: enrollment.courseId,
+      progressPercent: enrollment.progressPercent,
+      enrolledAt: enrollment.enrolledAt,
+    };
+  }
+
   async updateProgress(
     enrollmentId: string,
     studentId: string,

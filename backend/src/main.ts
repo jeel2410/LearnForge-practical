@@ -11,7 +11,6 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Serve uploaded files at /uploads/*
   app.useStaticAssets(path.join(process.cwd(), 'uploads'), {
     prefix: '/uploads',
   });

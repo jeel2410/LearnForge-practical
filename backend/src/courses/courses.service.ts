@@ -54,9 +54,44 @@ export class CoursesService {
     return { data, total, page, limit };
   }
 
-  async getCourseById(id: string) {
+  async getInstructorCourses(instructorId: string, query: GetCoursesQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const [data, total] = await this.courseRepo.findAll({
+      instructorId,
+      title: query.title,
+      status: query.status,
+      skip,
+      take: limit,
+    });
+
+    return { data, total, page, limit };
+  }
+
+  async getCourseById(id: string, user?: { id: string; role: string } | null) {
     const course = await this.courseRepo.findByIdWithLessons(id);
     if (!course) throw new NotFoundException('Course not found');
+
+    if (!user) {
+      const { status, ...rest } = course;
+      return rest;
+    }
+
+    console.log(user.role,'user role');
+    
+    if (user.role === 'student') {
+      const enrollment = await this.enrollmentRepo.findByStudentIdAndCourseId(
+        user.id,
+        id,
+      );
+      console.log(enrollment,'enroll');
+      
+      const { status, ...rest } = course;
+      return { ...rest, isEnrolled: !!enrollment };
+    }
+
     return course;
   }
 
@@ -131,22 +166,18 @@ export class CoursesService {
   }
 
   async deleteLesson(lessonId: string, instructorId: string) {
-    // 404 if lesson does not exist
     const lesson = await this.lessonRepo.findById(lessonId);
     if (!lesson) throw new NotFoundException('Lesson not found');
 
-    // Fetch the parent course to verify ownership
     const course = await this.courseRepo.findById(lesson.courseId);
     if (!course) throw new NotFoundException('Course not found');
 
-    // 403 if the requesting instructor did not create this course
     if (course.instructorId !== instructorId) {
       throw new ForbiddenException(
         'You can only delete lessons from your own courses',
       );
     }
 
-    // 409 if any student is enrolled in this course
     const enrollmentCount = await this.enrollmentRepo.countByCourseId(
       lesson.courseId,
     );
