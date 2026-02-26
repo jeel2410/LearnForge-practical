@@ -14,8 +14,18 @@ export default function QueryProvider({ children }: { children: React.ReactNode 
         toastOptions={{
           duration: 4000,
           style: { maxWidth: 400 },
-          success: { iconTheme: { primary: "var(--color-green-600, #16a34a)" } },
-          error: { iconTheme: { primary: "var(--color-red-600, #dc2626)" } },
+          success: {
+            iconTheme: {
+              primary: "var(--color-green-600, #16a34a)",
+              secondary: "#fff",
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: "var(--color-red-600, #dc2626)",
+              secondary: "#fff",
+            },
+          },
         }}
       />
     </QueryClientProvider>

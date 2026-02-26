@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const LOGIN_PATH = "/login";
+const USER_PATH = "/user";
 const INSTRUCTOR_PREFIX = "/instructor";
 const STUDENT_PREFIX = "/student";
 const JWT_COOKIE = "jwt_token";
@@ -29,7 +30,7 @@ export function middleware(request: NextRequest) {
   const payload = token ? decodeJwtPayload(token) : null;
   const role = payload?.role ?? null;
 
-  // Not logged in: only /login allowed; root "/" is allowed (page will redirect to login)
+  // Not logged in: only /login and / allowed; /user requires login
   if (!isLoggedIn) {
     if (pathname === LOGIN_PATH || pathname === "/") return NextResponse.next();
     const loginUrl = new URL(LOGIN_PATH, request.url);
@@ -60,6 +61,8 @@ export const config = {
   matcher: [
     "/",
     "/login",
+    "/user",
+    "/user/:path*",
     "/instructor/:path*",
     "/student/:path*",
   ],

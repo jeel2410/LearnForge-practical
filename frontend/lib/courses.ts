@@ -32,6 +32,26 @@ export interface CoursesResponse {
   limit: number;
 }
 
+export async function fetchAllCourses(params: {
+  page?: number;
+  limit?: number;
+  title?: string;
+  status?: string;
+}): Promise<CoursesResponse> {
+  const searchParams = new URLSearchParams();
+  if (params.page) searchParams.set("page", String(params.page));
+  if (params.limit) searchParams.set("limit", String(params.limit));
+  if (params.title) searchParams.set("title", params.title);
+  if (params.status) searchParams.set("status", params.status);
+
+  const res = await fetch(
+    `${API_BASE}/courses?${searchParams.toString()}`
+  );
+
+  if (!res.ok) throw new Error("Failed to fetch courses");
+  return res.json();
+}
+
 export async function fetchStudentCourses(params: {
   page?: number;
   limit?: number;

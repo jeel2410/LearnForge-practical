@@ -3,6 +3,27 @@ import { CoursesResponse, CourseDetail } from "./courses";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 
+export async function fetchAllCoursesServer(params: {
+  page?: number;
+  limit?: number;
+  title?: string;
+  status?: string;
+}): Promise<CoursesResponse | null> {
+  const searchParams = new URLSearchParams();
+  if (params.page) searchParams.set("page", String(params.page));
+  if (params.limit) searchParams.set("limit", String(params.limit));
+  if (params.title) searchParams.set("title", params.title);
+  if (params.status) searchParams.set("status", params.status);
+
+  const res = await fetch(
+    `${API_BASE}/courses?${searchParams.toString()}`,
+    { cache: "no-store" }
+  );
+
+  if (!res.ok) return null;
+  return res.json();
+}
+
 export async function fetchStudentCoursesServer(params: {
   page?: number;
   limit?: number;
